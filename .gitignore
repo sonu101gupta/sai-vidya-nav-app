@@ -1,0 +1,21 @@
+# Log files
+*.log
+
+# macOS system files
+.DS_Store
+
+# Process files
+*.pid
+
+# Temporary files
+.public_url.txt
+
+# Node modules (if added later)
+node_modules/
+
+# Editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
