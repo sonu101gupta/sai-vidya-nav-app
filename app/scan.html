@@ -46,6 +46,19 @@
                 </div>
             </div>
 
+            <!-- Manual Detection Buttons (Outside camera view) -->
+            <div class="manual-detection-panel" id="manualDetection" style="background: white; padding: 20px; border-radius: 12px; margin-top: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+                <h4 style="text-align: center; margin-bottom: 15px; color: #333;">🎮 Quick Detection</h4>
+                <p style="text-align: center; margin-bottom: 15px; color: #666; font-size: 0.9em;">Tap a button to select your current location:</p>
+                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; max-width: 400px; margin: 0 auto;">
+                    <button onclick="window.onTagDetected(0)" style="padding: 15px; background: #4CAF50; color: white; border: none; border-radius: 8px; font-weight: 600; font-size: 1em; cursor: pointer; box-shadow: 0 2px 4px rgba(0,0,0,0.2);">📚 Library</button>
+                    <button onclick="window.onTagDetected(1)" style="padding: 15px; background: #2196F3; color: white; border: none; border-radius: 8px; font-weight: 600; font-size: 1em; cursor: pointer; box-shadow: 0 2px 4px rgba(0,0,0,0.2);">🚶 Main Stairs</button>
+                    <button onclick="window.onTagDetected(2)" style="padding: 15px; background: #FF9800; color: white; border: none; border-radius: 8px; font-weight: 600; font-size: 1em; cursor: pointer; box-shadow: 0 2px 4px rgba(0,0,0,0.2);">💻 Computer Lab</button>
+                    <button onclick="window.onTagDetected(3)" style="padding: 15px; background: #9C27B0; color: white; border: none; border-radius: 8px; font-weight: 600; font-size: 1em; cursor: pointer; box-shadow: 0 2px 4px rgba(0,0,0,0.2);">🎤 Seminar Hall</button>
+                    <button onclick="window.onTagDetected(4)" style="padding: 15px; background: #F44336; color: white; border: none; border-radius: 8px; font-weight: 600; font-size: 1em; cursor: pointer; box-shadow: 0 2px 4px rgba(0,0,0,0.2); grid-column: 1 / -1;">🔧 CAD Lab</button>
+                </div>
+            </div>
+
             <!-- Location Info Panel (Hidden until detection) -->
             <div class="location-panel" id="locationPanel" style="display: none;">
                 <div class="location-detected">
@@ -84,7 +97,11 @@
                 <details class="help-details">
                     <summary>Need help scanning?</summary>
                     <div class="help-content">
-                        <h4>Tips for successful scanning:</h4>
+                        <div style="background: #fff3cd; padding: 15px; border-radius: 8px; margin-bottom: 15px; border-left: 4px solid #ffc107;">
+                            <strong>🎮 Quick Testing:</strong><br>
+                            Use the colored buttons at the bottom of the camera view to manually select a tag. This simulates detecting that AprilTag instantly!
+                        </div>
+                        <h4>Tips for real AprilTag scanning:</h4>
                         <ul>
                             <li>Ensure good lighting conditions</li>
                             <li>Hold camera steady and keep AprilTag centered</li>

@@ -110,6 +110,12 @@ function onTagDetected(tagId) {
         return;
     }
 
+    // Hide manual detection buttons
+    const manualButtons = document.getElementById('manualDetection');
+    if (manualButtons) {
+        manualButtons.style.display = 'none';
+    }
+
     // Update UI
     updateDetectionStatus('detected', `AprilTag #${tagId} Detected!`);
     showLocationPanel(location);
@@ -208,6 +214,13 @@ function navigateToDestination() {
 function resetScanner() {
     currentDetectedTag = null;
     document.getElementById('locationPanel').style.display = 'none';
+
+    // Show manual detection buttons again
+    const manualButtons = document.getElementById('manualDetection');
+    if (manualButtons) {
+        manualButtons.style.display = 'block';
+    }
+
     updateDetectionStatus('scanning', 'Searching for AprilTag...');
     startDetection();
 }
@@ -242,6 +255,9 @@ function showError(message) {
 window.detectTag = function(tagId) {
     onTagDetected(tagId);
 };
+
+// Make onTagDetected globally accessible for manual detection buttons
+window.onTagDetected = onTagDetected;
 
 // Cleanup on page unload
 window.addEventListener('beforeunload', function() {
