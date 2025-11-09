@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scan AprilTag - AR Navigation</title>
+    <link rel="stylesheet" href="../assets/css/main.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="scanner-container">
+        <header class="scanner-header">
+            <button class="btn-back" onclick="goBack()">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M19 12H5M12 19l-7-7 7-7"/>
+                </svg>
+                Back
+            </button>
+            <h1>Scan AprilTag</h1>
+            <div class="header-spacer"></div>
+        </header>
+
+        <div class="scanner-content">
+            <!-- Camera View -->
+            <div class="camera-view">
+                <video id="cameraVideo" autoplay playsinline></video>
+                <canvas id="detectionCanvas"></canvas>
+
+                <!-- Scanning Overlay -->
+                <div class="scan-overlay">
+                    <div class="scan-frame">
+                        <div class="corner top-left"></div>
+                        <div class="corner top-right"></div>
+                        <div class="corner bottom-left"></div>
+                        <div class="corner bottom-right"></div>
+                    </div>
+                    <p class="scan-instruction">Point camera at an AprilTag marker</p>
+                </div>
+
+                <!-- Detection Status -->
+                <div class="detection-status" id="detectionStatus">
+                    <div class="status-indicator scanning">
+                        <div class="spinner"></div>
+                        <span>Searching for AprilTag...</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Location Info Panel (Hidden until detection) -->
+            <div class="location-panel" id="locationPanel" style="display: none;">
+                <div class="location-detected">
+                    <div class="success-icon">✓</div>
+                    <h2>Location Detected!</h2>
+                    <div class="current-location">
+                        <p class="location-label">Current Location:</p>
+                        <h3 id="detectedLocation">-</h3>
+                        <p class="location-description" id="locationDescription">-</p>
+                    </div>
+                    <div class="apriltag-info">
+                        <span class="tag-badge" id="tagBadge">Tag #-</span>
+                    </div>
+                </div>
+
+                <div class="destination-selector">
+                    <label for="destinationSelect">Select Destination:</label>
+                    <select id="destinationSelect" class="destination-dropdown">
+                        <option value="">-- Choose a destination --</option>
+                    </select>
+                </div>
+
+                <button class="btn-navigate" id="navigateBtn" onclick="navigateToDestination()" disabled>
+                    <span class="btn-icon">🗺️</span>
+                    Start Navigation
+                </button>
+
+                <button class="btn-secondary" onclick="resetScanner()">
+                    <span class="btn-icon">🔄</span>
+                    Scan Again
+                </button>
+            </div>
+
+            <!-- Help Panel -->
+            <div class="help-panel">
+                <details class="help-details">
+                    <summary>Need help scanning?</summary>
+                    <div class="help-content">
+                        <h4>Tips for successful scanning:</h4>
+                        <ul>
+                            <li>Ensure good lighting conditions</li>
+                            <li>Hold camera steady and keep AprilTag centered</li>
+                            <li>Keep distance between 20cm - 1m from the tag</li>
+                            <li>Make sure the entire tag is visible in frame</li>
+                            <li>Avoid glare or shadows on the tag</li>
+                        </ul>
+                        <div class="apriltag-examples">
+                            <p><strong>AprilTag Examples:</strong></p>
+                            <div class="tag-grid">
+                                <img src="../assets/apriltags/0.png" alt="Tag 0">
+                                <img src="../assets/apriltags/1.png" alt="Tag 1">
+                                <img src="../assets/apriltags/2.png" alt="Tag 2">
+                                <img src="../assets/apriltags/3.png" alt="Tag 3">
+                                <img src="../assets/apriltags/4.png" alt="Tag 4">
+                            </div>
+                        </div>
+                    </div>
+                </details>
+            </div>
+        </div>
+    </div>
+
+    <script src="../lib/apriltag.js"></script>
+    <script src="../assets/js/scanner.js"></script>
+</body>
+</html>

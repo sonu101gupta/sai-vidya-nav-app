@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AR Navigation - SAI VIDYA IT</title>
+    <link rel="stylesheet" href="../assets/css/main.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="home-container">
+        <div class="hero-section">
+            <div class="logo-container">
+                <svg class="logo-icon" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="50" cy="50" r="45" stroke="currentColor" stroke-width="3"/>
+                    <path d="M50 20 L50 50 L70 70" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+                    <circle cx="50" cy="50" r="5" fill="currentColor"/>
+                    <circle cx="50" cy="20" r="6" fill="currentColor"/>
+                    <circle cx="70" cy="70" r="6" fill="currentColor"/>
+                </svg>
+                <h1 class="app-title">AR Indoor Navigation</h1>
+            </div>
+
+            <p class="app-subtitle">SAI VIDYA Institution of Technology</p>
+            <p class="app-description">Navigate the second floor with AprilTag-based augmented reality</p>
+
+            <div class="feature-cards">
+                <div class="feature-card">
+                    <div class="feature-icon">📷</div>
+                    <h3>Scan AprilTag</h3>
+                    <p>Point your camera at any AprilTag marker</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📍</div>
+                    <h3>Auto-Detect Location</h3>
+                    <p>Instantly identify your current position</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🗺️</div>
+                    <h3>Navigate</h3>
+                    <p>Get turn-by-turn directions to your destination</p>
+                </div>
+            </div>
+
+            <div class="cta-section">
+                <button class="btn-primary" onclick="startNavigation()">
+                    <span class="btn-icon">🚀</span>
+                    Start Navigation
+                </button>
+                <p class="helper-text">Camera access required for AprilTag scanning</p>
+                <button class="btn-secondary" onclick="window.location.href='demo.html'" style="margin-top: 10px;">
+                    <span class="btn-icon">🎮</span>
+                    Try Demo / Testing Mode
+                </button>
+            </div>
+
+            <div class="available-locations">
+                <h3>Available Locations</h3>
+                <div class="location-tags">
+                    <span class="location-tag">
+                        <span class="tag-id">Tag 0</span> Library
+                    </span>
+                    <span class="location-tag">
+                        <span class="tag-id">Tag 1</span> Main Stairs
+                    </span>
+                    <span class="location-tag">
+                        <span class="tag-id">Tag 2</span> Computer Lab
+                    </span>
+                    <span class="location-tag">
+                        <span class="tag-id">Tag 3</span> Seminar Hall
+                    </span>
+                    <span class="location-tag">
+                        <span class="tag-id">Tag 4</span> CAD Lab
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <div class="info-section">
+            <div class="info-card">
+                <h3>How it works</h3>
+                <ol class="steps-list">
+                    <li>Click "Start Navigation" to activate your camera</li>
+                    <li>Point your camera at any AprilTag marker</li>
+                    <li>Your location will be automatically detected</li>
+                    <li>Select your destination from available locations</li>
+                    <li>Follow the turn-by-turn directions on screen</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+
+    <script src="../assets/js/app.js"></script>
+</body>
+</html>

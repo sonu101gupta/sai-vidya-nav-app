@@ -1,0 +1,15 @@
+::1 - - [09/Nov/2025 11:19:26] "GET /app/ HTTP/1.1" 200 -
+::1 - - [09/Nov/2025 11:23:36] "GET /app/ HTTP/1.1" 200 -
+::1 - - [09/Nov/2025 11:23:36] "GET /assets/js/app.js HTTP/1.1" 200 -
+::1 - - [09/Nov/2025 11:23:36] "GET /assets/css/main.css HTTP/1.1" 200 -
+::1 - - [09/Nov/2025 11:23:49] "GET /app/scan.html HTTP/1.1" 200 -
+::1 - - [09/Nov/2025 11:23:49] "GET /assets/apriltags/0.png HTTP/1.1" 200 -
+::1 - - [09/Nov/2025 11:23:49] "GET /assets/apriltags/1.png HTTP/1.1" 200 -
+::1 - - [09/Nov/2025 11:23:49] "GET /assets/apriltags/2.png HTTP/1.1" 200 -
+::1 - - [09/Nov/2025 11:23:49] "GET /assets/js/scanner.js HTTP/1.1" 200 -
+::1 - - [09/Nov/2025 11:23:49] "GET /lib/apriltag.js HTTP/1.1" 200 -
+::1 - - [09/Nov/2025 11:23:49] "GET /assets/apriltags/4.png HTTP/1.1" 200 -
+::1 - - [09/Nov/2025 11:23:49] "GET /assets/apriltags/3.png HTTP/1.1" 200 -
+::1 - - [09/Nov/2025 11:24:37] "GET /app/demo.html HTTP/1.1" 200 -
+::1 - - [09/Nov/2025 11:24:37] "GET /assets/js/navigation-engine.js HTTP/1.1" 200 -
+::1 - - [09/Nov/2025 11:24:43] "GET /app/index.html HTTP/1.1" 200 -

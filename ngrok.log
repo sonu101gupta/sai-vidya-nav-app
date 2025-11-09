@@ -1,0 +1,32 @@
+t=2025-11-09T11:19:44+0530 lvl=info msg="no configuration paths supplied"
+t=2025-11-09T11:19:44+0530 lvl=info msg="using configuration at default config path" path="/Users/sonugupta/Library/Application Support/ngrok/ngrok.yml"
+t=2025-11-09T11:19:44+0530 lvl=info msg="open config file" path="/Users/sonugupta/Library/Application Support/ngrok/ngrok.yml" err=nil
+t=2025-11-09T11:19:44+0530 lvl=info msg="starting web service" obj=web addr=127.0.0.1:4040 allow_hosts=[]
+t=2025-11-09T11:19:45+0530 lvl=info msg="client session established" obj=tunnels.session
+t=2025-11-09T11:19:45+0530 lvl=info msg="tunnel session started" obj=tunnels.session
+t=2025-11-09T11:19:45+0530 lvl=info msg="started tunnel" obj=tunnels name=command_line addr=http://localhost:8080 url=https://edgier-jess-ungleaned.ngrok-free.dev
+t=2025-11-09T11:19:45+0530 lvl=info msg="update available" obj=updater
+t=2025-11-09T11:19:47+0530 lvl=info msg=start pg=/api/tunnels id=83b3215a07a6b376
+t=2025-11-09T11:19:47+0530 lvl=info msg=end pg=/api/tunnels id=83b3215a07a6b376 status=200 dur=288.75µs
+t=2025-11-09T11:20:38+0530 lvl=info msg=start pg=/api/tunnels id=d231eededc7a28f5
+t=2025-11-09T11:20:38+0530 lvl=info msg=end pg=/api/tunnels id=d231eededc7a28f5 status=200 dur=1.501584ms
+t=2025-11-09T11:21:03+0530 lvl=info msg=start pg=/api/tunnels id=9fff9c96d7f35689
+t=2025-11-09T11:21:03+0530 lvl=info msg=end pg=/api/tunnels id=9fff9c96d7f35689 status=200 dur=242.958µs
+t=2025-11-09T11:23:36+0530 lvl=info msg="join connections" obj=join id=3180c94e42f6 l=[::1]:8080 r=192.140.152.65:43372
+t=2025-11-09T11:23:36+0530 lvl=info msg="join connections" obj=join id=a9675dc7bd3b l=[::1]:8080 r=192.140.152.65:43372
+t=2025-11-09T11:23:36+0530 lvl=info msg="join connections" obj=join id=d8bec5f620c5 l=[::1]:8080 r=192.140.152.65:43372
+t=2025-11-09T11:23:49+0530 lvl=info msg="join connections" obj=join id=5c45af5378d6 l=[::1]:8080 r=192.140.152.65:47058
+t=2025-11-09T11:23:49+0530 lvl=info msg="join connections" obj=join id=b76fe94886cf l=[::1]:8080 r=192.140.152.65:47058
+t=2025-11-09T11:23:49+0530 lvl=info msg="join connections" obj=join id=77aa6c01282b l=[::1]:8080 r=192.140.152.65:47058
+t=2025-11-09T11:23:49+0530 lvl=info msg="join connections" obj=join id=8eb36bacd9ee l=[::1]:8080 r=192.140.152.65:47058
+t=2025-11-09T11:23:49+0530 lvl=info msg="join connections" obj=join id=d8608eeee402 l=[::1]:8080 r=192.140.152.65:47058
+t=2025-11-09T11:23:49+0530 lvl=info msg="join connections" obj=join id=a7b0a260a438 l=[::1]:8080 r=192.140.152.65:47058
+t=2025-11-09T11:23:49+0530 lvl=info msg="join connections" obj=join id=a6cca5b74578 l=[::1]:8080 r=192.140.152.65:47058
+t=2025-11-09T11:23:49+0530 lvl=info msg="join connections" obj=join id=71b659285007 l=[::1]:8080 r=192.140.152.65:47058
+t=2025-11-09T11:24:37+0530 lvl=info msg="join connections" obj=join id=3a7c3bbabca6 l=[::1]:8080 r=192.140.152.65:47058
+t=2025-11-09T11:24:37+0530 lvl=info msg="join connections" obj=join id=95003a99ae65 l=[::1]:8080 r=192.140.152.65:47058
+t=2025-11-09T11:24:43+0530 lvl=info msg="join connections" obj=join id=5f6c1ec917be l=[::1]:8080 r=192.140.152.65:47058
+t=2025-11-09T11:32:40+0530 lvl=eror msg="session closed, starting reconnect loop" obj=tunnels.session obj=csess id=5feac6b812a0 err="read EOF from remote peer"
+t=2025-11-09T11:32:40+0530 lvl=info msg="client session established" obj=tunnels.session
+t=2025-11-09T11:32:40+0530 lvl=info msg="tunnel session started" obj=tunnels.session
+t=2025-11-09T11:32:57+0530 lvl=eror msg="heartbeat timeout, terminating session" obj=tunnels.session obj=csess id=bb8db7dcb992 clientid=f4c435a5eeac9274182f83b3b45c6c82

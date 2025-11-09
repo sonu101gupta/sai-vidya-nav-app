@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Demo & Testing - AR Navigation</title>
+    <link rel="stylesheet" href="../assets/css/main.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        .demo-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .demo-section {
+            background: white;
+            border-radius: 16px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+        .tag-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .tag-button {
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: white;
+            border: none;
+            padding: 20px;
+            border-radius: 12px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+        .tag-button:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(99, 102, 241, 0.3);
+        }
+        .tag-icon {
+            font-size: 2em;
+        }
+        .demo-info {
+            background: #f1f5f9;
+            padding: 20px;
+            border-radius: 12px;
+            border-left: 4px solid #6366f1;
+            margin: 20px 0;
+        }
+        .apriltag-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+        .apriltag-item {
+            text-align: center;
+        }
+        .apriltag-item img {
+            width: 100%;
+            border: 2px solid #cbd5e1;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+        .apriltag-item h4 {
+            font-size: 0.9em;
+            color: #64748b;
+        }
+    </style>
+</head>
+<body>
+    <div class="demo-container">
+        <header class="scanner-header">
+            <button class="btn-back" onclick="window.location.href='index.html'">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M19 12H5M12 19l-7-7 7-7"/>
+                </svg>
+                Home
+            </button>
+            <h1>Demo & Testing</h1>
+            <div class="header-spacer"></div>
+        </header>
+
+        <div class="demo-section">
+            <h2>🎮 Quick Testing Mode</h2>
+            <p style="color: #64748b; margin-bottom: 20px;">
+                Test the navigation system without physical AprilTags. Click any location below to simulate scanning that tag.
+            </p>
+
+            <div class="tag-buttons">
+                <button class="tag-button" onclick="simulateTag(0)">
+                    <span class="tag-icon">📚</span>
+                    <div>Tag 0: Library</div>
+                </button>
+                <button class="tag-button" onclick="simulateTag(1)">
+                    <span class="tag-icon">🚶</span>
+                    <div>Tag 1: Main Stairs</div>
+                </button>
+                <button class="tag-button" onclick="simulateTag(2)">
+                    <span class="tag-icon">💻</span>
+                    <div>Tag 2: Computer Lab</div>
+                </button>
+                <button class="tag-button" onclick="simulateTag(3)">
+                    <span class="tag-icon">🎤</span>
+                    <div>Tag 3: Seminar Hall</div>
+                </button>
+                <button class="tag-button" onclick="simulateTag(4)">
+                    <span class="tag-icon">🔧</span>
+                    <div>Tag 4: CAD Lab</div>
+                </button>
+            </div>
+
+            <div class="demo-info">
+                <strong>💡 How it works:</strong><br>
+                Clicking a button simulates scanning that AprilTag. You'll be taken to the scanner page where the location will be automatically detected.
+            </div>
+        </div>
+
+        <div class="demo-section">
+            <h2>📋 AprilTag Reference</h2>
+            <p style="color: #64748b; margin-bottom: 20px;">
+                Print these tags and mount them at their respective locations for real scanning.
+            </p>
+
+            <div class="apriltag-grid">
+                <div class="apriltag-item">
+                    <img src="../assets/apriltags/0.png" alt="Tag 0">
+                    <h4>Tag 0 - Library</h4>
+                </div>
+                <div class="apriltag-item">
+                    <img src="../assets/apriltags/1.png" alt="Tag 1">
+                    <h4>Tag 1 - Main Stairs</h4>
+                </div>
+                <div class="apriltag-item">
+                    <img src="../assets/apriltags/2.png" alt="Tag 2">
+                    <h4>Tag 2 - Computer Lab</h4>
+                </div>
+                <div class="apriltag-item">
+                    <img src="../assets/apriltags/3.png" alt="Tag 3">
+                    <h4>Tag 3 - Seminar Hall</h4>
+                </div>
+                <div class="apriltag-item">
+                    <img src="../assets/apriltags/4.png" alt="Tag 4">
+                    <h4>Tag 4 - CAD Lab</h4>
+                </div>
+            </div>
+
+            <div class="demo-info">
+                <strong>📐 Print Instructions:</strong><br>
+                • Size: 10cm x 10cm or larger<br>
+                • Paper: White paper, black ink<br>
+                • Quality: High contrast for best detection<br>
+                • Mounting: Eye level at location entrances
+            </div>
+        </div>
+
+        <div class="demo-section">
+            <h2>🧪 Testing Methods</h2>
+
+            <h3 style="margin-top: 20px;">Method 1: Browser Console</h3>
+            <div class="demo-info">
+                <ol style="margin: 10px 0; padding-left: 20px;">
+                    <li>Open <a href="scan.html" style="color: #6366f1; font-weight: 600;">Scanner Page</a></li>
+                    <li>Press F12 to open Developer Console</li>
+                    <li>Type: <code style="background: #1e293b; color: #fff; padding: 2px 8px; border-radius: 4px;">detectTag(1)</code></li>
+                    <li>Press Enter</li>
+                </ol>
+            </div>
+
+            <h3 style="margin-top: 20px;">Method 2: Demo Buttons (This Page)</h3>
+            <div class="demo-info">
+                Click any tag button above to instantly simulate detection and continue to destination selection.
+            </div>
+
+            <h3 style="margin-top: 20px;">Method 3: Direct Navigation</h3>
+            <div class="demo-info">
+                <button class="btn-primary" onclick="window.location.href='scan.html'" style="margin-top: 10px;">
+                    Open Camera Scanner
+                </button>
+                <p style="margin-top: 10px; font-size: 0.9em; color: #64748b;">
+                    Use browser console once scanner opens to trigger detection.
+                </p>
+            </div>
+        </div>
+
+        <div class="demo-section">
+            <h2>🔗 Quick Links</h2>
+            <div style="display: flex; gap: 15px; flex-wrap: wrap; margin-top: 20px;">
+                <button class="btn-primary" onclick="window.location.href='index.html'">
+                    🏠 Home Page
+                </button>
+                <button class="btn-primary" onclick="window.location.href='scan.html'">
+                    📷 Scanner Page
+                </button>
+                <button class="btn-secondary" onclick="sessionStorage.clear(); alert('Navigation state cleared!')">
+                    🔄 Clear State
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../assets/js/navigation-engine.js"></script>
+    <script>
+        function simulateTag(tagId) {
+            // Store the tag detection in sessionStorage
+            sessionStorage.setItem('simulatedTag', tagId);
+            // Navigate to scanner page
+            window.location.href = 'scan.html';
+        }
+
+        // On scanner page, check for simulated tag
+        if (window.location.pathname.includes('scan.html')) {
+            const simulatedTag = sessionStorage.getItem('simulatedTag');
+            if (simulatedTag !== null) {
+                sessionStorage.removeItem('simulatedTag');
+                // Trigger detection after page loads
+                setTimeout(() => {
+                    if (typeof detectTag === 'function') {
+                        detectTag(parseInt(simulatedTag));
+                    }
+                }, 500);
+            }
+        }
+    </script>
+</body>
+</html>
