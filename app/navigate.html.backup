@@ -89,7 +89,11 @@
 
             <!-- Action Buttons -->
             <div class="action-buttons">
-                <button class="btn-primary" onclick="scanAgain()">
+                <button class="btn-primary" onclick="switchToARMode()">
+                    <span class="btn-icon">🥽</span>
+                    Switch to AR View
+                </button>
+                <button class="btn-secondary" onclick="scanAgain()">
                     <span class="btn-icon">📷</span>
                     Scan New Location
                 </button>

@@ -196,3 +196,12 @@ function resetNavigation() {
 function goBack() {
     window.location.href = 'scan.html';
 }
+
+/**
+ * Switch to AR navigation mode
+ */
+function switchToARMode() {
+    // Navigation state is already saved in session storage
+    // Just navigate to AR page
+    window.location.href = 'ar-navigate.html';
+}

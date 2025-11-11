@@ -204,8 +204,8 @@ function navigateToDestination() {
     // Save navigation state
     NavigationEngine.saveNavigationState(currentDetectedTag, destinationId, routeData);
 
-    // Navigate to navigation page
-    window.location.href = 'navigate.html';
+    // Navigate to AR navigation page
+    window.location.href = 'ar-navigate.html';
 }
 
 /**

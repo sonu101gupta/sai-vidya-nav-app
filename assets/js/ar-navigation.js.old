@@ -1,0 +1,374 @@
+// AR Navigation Controller
+// Handles AR-based real-time navigation with directional arrows and distance tracking
+
+class ARNavigationController {
+    constructor() {
+        this.navigationState = null;
+        this.currentWaypointIndex = 0;
+        this.currentHeading = 0; // Device compass heading
+        this.targetBearing = 0; // Direction to next waypoint
+        this.estimatedDistance = 0; // Distance to next waypoint (in meters)
+        this.userPosition = null; // Current estimated position
+        this.isNavigating = false;
+        this.waypointThreshold = 5; // meters - distance to consider waypoint reached
+
+        // AR Elements
+        this.arrowEntity = null;
+        this.distanceText = null;
+        this.waypointText = null;
+        this.compassSvg = null;
+
+        // UI Elements
+        this.destinationName = null;
+        this.destinationIcon = null;
+        this.distanceDisplay = null;
+        this.directionInstruction = null;
+        this.waypointInfo = null;
+        this.loadingOverlay = null;
+        this.arrivalCelebration = null;
+
+        // Geolocation tracking
+        this.watchPositionId = null;
+        this.orientationHandler = null;
+
+        this.init();
+    }
+
+    init() {
+        console.log('🚀 Initializing AR Navigation...');
+
+        // Load navigation state
+        this.navigationState = NavigationEngine.getNavigationState();
+
+        if (!this.navigationState) {
+            console.error('❌ No navigation state found');
+            alert('Navigation data not found. Please scan a location first.');
+            window.location.href = 'scan.html';
+            return;
+        }
+
+        // Wait for A-Frame scene to load
+        const scene = document.querySelector('a-scene');
+        if (scene.hasLoaded) {
+            this.onSceneLoaded();
+        } else {
+            scene.addEventListener('loaded', () => this.onSceneLoaded());
+        }
+    }
+
+    onSceneLoaded() {
+        console.log('✅ AR Scene loaded');
+
+        // Get AR entities
+        this.arrowEntity = document.getElementById('navigation-arrow');
+        this.distanceText = document.getElementById('distance-text');
+        this.waypointText = document.getElementById('waypoint-text');
+        this.compassSvg = document.getElementById('compass-svg');
+
+        // Get UI elements
+        this.destinationName = document.getElementById('ar-destination-name');
+        this.destinationIcon = document.getElementById('ar-destination-icon');
+        this.distanceDisplay = document.getElementById('ar-distance-display');
+        this.directionInstruction = document.getElementById('ar-direction-instruction');
+        this.waypointInfo = document.getElementById('ar-waypoint-info');
+        this.loadingOverlay = document.getElementById('ar-loading');
+        this.arrivalCelebration = document.getElementById('arrival-celebration');
+
+        // Setup UI
+        this.setupUI();
+
+        // Start device orientation tracking
+        this.startOrientationTracking();
+
+        // Start position simulation (or real GPS if available)
+        this.startPositionTracking();
+
+        // Hide loading after 2 seconds
+        setTimeout(() => {
+            this.loadingOverlay.classList.add('hidden');
+            this.isNavigating = true;
+        }, 2000);
+
+        // Start navigation loop
+        this.startNavigationLoop();
+    }
+
+    setupUI() {
+        const route = this.navigationState.routeData;
+        const currentWaypoint = route.pathLocations[this.currentWaypointIndex + 1];
+
+        // Set destination info
+        this.destinationName.textContent = route.end.name;
+        this.destinationIcon.textContent = route.end.icon;
+
+        // Set initial direction
+        if (route.directions.length > 0) {
+            this.directionInstruction.textContent = route.directions[0].instruction;
+        }
+
+        // Set waypoint info
+        this.updateWaypointInfo();
+
+        console.log('📍 Navigation initialized:', {
+            from: route.start.name,
+            to: route.end.name,
+            waypoints: route.pathLocations.length
+        });
+    }
+
+    startOrientationTracking() {
+        // Check for device orientation support
+        if (window.DeviceOrientationEvent) {
+            this.orientationHandler = (event) => {
+                // Get compass heading (alpha)
+                let heading = event.alpha; // 0-360 degrees
+
+                if (heading !== null) {
+                    // Adjust for compass calibration
+                    // On iOS, webkitCompassHeading provides true north
+                    if (event.webkitCompassHeading) {
+                        heading = event.webkitCompassHeading;
+                    }
+
+                    this.currentHeading = heading;
+                    this.updateArrowDirection();
+                }
+            };
+
+            // Request permission on iOS 13+
+            if (typeof DeviceOrientationEvent.requestPermission === 'function') {
+                DeviceOrientationEvent.requestPermission()
+                    .then(permissionState => {
+                        if (permissionState === 'granted') {
+                            window.addEventListener('deviceorientation', this.orientationHandler);
+                        }
+                    })
+                    .catch(console.error);
+            } else {
+                // Non-iOS or older iOS
+                window.addEventListener('deviceorientation', this.orientationHandler);
+            }
+
+            console.log('🧭 Device orientation tracking started');
+        } else {
+            console.warn('⚠️ Device orientation not supported');
+            // Fallback: show static arrow
+        }
+    }
+
+    startPositionTracking() {
+        // For indoor navigation with AprilTags, we'll simulate position updates
+        // In a real implementation, you'd use AprilTag detection + sensor fusion
+
+        const route = this.navigationState.routeData;
+        const startLocation = route.pathLocations[this.currentWaypointIndex];
+
+        // Initialize user position at start location
+        this.userPosition = {
+            x: startLocation.x,
+            y: startLocation.y
+        };
+
+        // Simulate movement (for testing without AprilTags)
+        // In production, this would be replaced with real-time AprilTag detection
+        this.simulateMovement();
+
+        console.log('📡 Position tracking started');
+    }
+
+    simulateMovement() {
+        // Simulate gradual movement toward waypoints for testing
+        setInterval(() => {
+            if (!this.isNavigating) return;
+
+            const route = this.navigationState.routeData;
+            const nextWaypoint = route.pathLocations[this.currentWaypointIndex + 1];
+
+            if (!nextWaypoint) return;
+
+            // Calculate direction to waypoint
+            const dx = nextWaypoint.x - this.userPosition.x;
+            const dy = nextWaypoint.y - this.userPosition.y;
+            const distance = Math.sqrt(dx * dx + dy * dy);
+
+            // Simulate movement (move 5% of remaining distance per update)
+            if (distance > 0.01) {
+                this.userPosition.x += dx * 0.05;
+                this.userPosition.y += dy * 0.05;
+            }
+
+            // Update distance and bearing
+            this.updateNavigationMetrics();
+
+        }, 1000); // Update every second
+    }
+
+    updateNavigationMetrics() {
+        const route = this.navigationState.routeData;
+        const nextWaypoint = route.pathLocations[this.currentWaypointIndex + 1];
+
+        if (!nextWaypoint) {
+            this.showArrival();
+            return;
+        }
+
+        // Calculate distance to next waypoint
+        const dx = nextWaypoint.x - this.userPosition.x;
+        const dy = nextWaypoint.y - this.userPosition.y;
+        const normalizedDistance = Math.sqrt(dx * dx + dy * dy);
+
+        // Convert normalized distance to approximate meters
+        // Assuming the floor plan represents ~100m x 100m
+        this.estimatedDistance = normalizedDistance * 100;
+
+        // Calculate bearing to waypoint (in degrees)
+        this.targetBearing = Math.atan2(dx, -dy) * (180 / Math.PI);
+        if (this.targetBearing < 0) this.targetBearing += 360;
+
+        // Update UI
+        this.distanceDisplay.textContent = `${Math.round(this.estimatedDistance)}m`;
+        this.distanceText.setAttribute('value', `${Math.round(this.estimatedDistance)}m ahead`);
+
+        // Check if waypoint is reached
+        if (this.estimatedDistance < this.waypointThreshold) {
+            this.onWaypointReached();
+        }
+
+        // Update arrow direction
+        this.updateArrowDirection();
+    }
+
+    updateArrowDirection() {
+        if (!this.arrowEntity || !this.compassSvg) return;
+
+        // Calculate relative bearing (difference between target and current heading)
+        let relativeBearing = this.targetBearing - this.currentHeading;
+
+        // Normalize to -180 to 180
+        while (relativeBearing > 180) relativeBearing -= 360;
+        while (relativeBearing < -180) relativeBearing += 360;
+
+        // Rotate 3D arrow in AR scene
+        // The arrow points forward by default, so rotate around Y axis
+        this.arrowEntity.setAttribute('rotation', `0 ${-relativeBearing} 0`);
+
+        // Rotate 2D compass arrow
+        this.compassSvg.style.transform = `rotate(${relativeBearing}deg)`;
+
+        // Update arrow color based on alignment
+        const isAligned = Math.abs(relativeBearing) < 30; // Within 30 degrees
+        const arrowColor = isAligned ? '#10b981' : '#6366f1'; // Green when aligned, blue otherwise
+
+        const cylinder = this.arrowEntity.querySelector('a-cylinder');
+        const cone = this.arrowEntity.querySelector('a-cone');
+        if (cylinder) cylinder.setAttribute('color', arrowColor);
+        if (cone) cone.setAttribute('color', arrowColor);
+    }
+
+    onWaypointReached() {
+        console.log('✅ Waypoint reached!');
+
+        const route = this.navigationState.routeData;
+        this.currentWaypointIndex++;
+
+        // Check if this was the final waypoint
+        if (this.currentWaypointIndex >= route.pathLocations.length - 1) {
+            this.showArrival();
+            return;
+        }
+
+        // Update to next waypoint
+        this.updateWaypointInfo();
+
+        // Update direction instruction
+        if (route.directions[this.currentWaypointIndex]) {
+            this.directionInstruction.textContent = route.directions[this.currentWaypointIndex].instruction;
+        }
+
+        // Show feedback
+        this.waypointText.setAttribute('value', '✅ Waypoint reached!');
+        setTimeout(() => {
+            this.updateWaypointInfo();
+        }, 2000);
+    }
+
+    updateWaypointInfo() {
+        const route = this.navigationState.routeData;
+        const current = this.currentWaypointIndex + 1;
+        const total = route.pathLocations.length - 1;
+
+        if (current <= total) {
+            const nextLocation = route.pathLocations[current];
+            this.waypointInfo.textContent = `Next: ${nextLocation.icon} ${nextLocation.name} (${current}/${total})`;
+            this.waypointText.setAttribute('value', `→ ${nextLocation.name}`);
+        }
+    }
+
+    showArrival() {
+        if (!this.isNavigating) return;
+
+        console.log('🎉 Destination reached!');
+        this.isNavigating = false;
+
+        // Hide arrow and info
+        this.arrowEntity.setAttribute('visible', 'false');
+
+        // Show celebration
+        const arrivalLocation = document.getElementById('arrival-location');
+        arrivalLocation.textContent = this.navigationState.routeData.end.name;
+        this.arrivalCelebration.classList.add('show');
+
+        // Update waypoint text
+        this.waypointText.setAttribute('value', '🎯 Destination Reached!');
+        this.distanceText.setAttribute('value', 'You have arrived!');
+    }
+
+    startNavigationLoop() {
+        // Main navigation loop - runs continuously
+        setInterval(() => {
+            if (this.isNavigating) {
+                this.updateNavigationMetrics();
+            }
+        }, 500); // Update twice per second
+    }
+
+    destroy() {
+        // Cleanup
+        if (this.watchPositionId) {
+            navigator.geolocation.clearWatch(this.watchPositionId);
+        }
+        if (this.orientationHandler) {
+            window.removeEventListener('deviceorientation', this.orientationHandler);
+        }
+    }
+}
+
+// Global Functions for UI buttons
+
+function goBack() {
+    window.location.href = 'navigate.html';
+}
+
+function toggleViewMode() {
+    // Switch between AR and 2D map view
+    window.location.href = 'navigate.html';
+}
+
+function finishNavigation() {
+    NavigationEngine.clearNavigationState();
+    window.location.href = 'index.html';
+}
+
+// Initialize AR Navigation when page loads
+let arNavController;
+
+window.addEventListener('DOMContentLoaded', () => {
+    arNavController = new ARNavigationController();
+});
+
+// Cleanup on page unload
+window.addEventListener('beforeunload', () => {
+    if (arNavController) {
+        arNavController.destroy();
+    }
+});

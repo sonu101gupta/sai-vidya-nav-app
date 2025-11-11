@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Navigation Flow Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+        .test-section {
+            background: #f0f9ff;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            border-left: 4px solid #0284c7;
+        }
+        .success { background: #f0fdf4; border-color: #16a34a; }
+        .error { background: #fef2f2; border-color: #dc2626; }
+        button {
+            background: #0284c7;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 5px;
+        }
+        button:hover { background: #0369a1; }
+        .result { margin-top: 10px; padding: 10px; border-radius: 4px; }
+    </style>
+</head>
+<body>
+    <h1>🔍 Navigation Flow Test</h1>
+    <p>This page verifies your navigation flow is correctly set up for AR-only mode.</p>
+
+    <div class="test-section">
+        <h2>Test 1: Check Old 2D Map File</h2>
+        <p>Checking if <code>app/navigate.html</code> still exists...</p>
+        <button onclick="testOldFile()">Run Test</button>
+        <div id="test1-result" class="result"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>Test 2: Check New AR File</h2>
+        <p>Checking if <code>app/ar-navigate.html</code> exists...</p>
+        <button onclick="testNewFile()">Run Test</button>
+        <div id="test2-result" class="result"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>Test 3: Verify Scanner Redirect</h2>
+        <p>Checking what scanner.js redirects to...</p>
+        <button onclick="testScanner()">Run Test</button>
+        <div id="test3-result" class="result"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>Test 4: Live Navigation Test</h2>
+        <p>Test the actual navigation flow:</p>
+        <button onclick="window.location.href='app/demo.html'">Go to Demo Mode</button>
+        <p style="margin-top: 10px; font-size: 14px; color: #64748b;">
+            Click this, select a location, then check the URL - should be <code>ar-navigate.html</code>
+        </p>
+    </div>
+
+    <div class="test-section">
+        <h2>Test 5: Clear Browser Cache</h2>
+        <p>If you're still seeing the old page, clear your cache:</p>
+        <button onclick="clearCache()">Clear Cache & Reload</button>
+        <p style="margin-top: 10px; font-size: 14px; color: #64748b;">
+            Or manually: <strong>Cmd+Shift+R</strong> (Mac) / <strong>Ctrl+F5</strong> (Windows)
+        </p>
+    </div>
+
+    <script>
+        async function testOldFile() {
+            const result = document.getElementById('test1-result');
+            result.innerHTML = 'Testing...';
+
+            try {
+                const response = await fetch('app/navigate.html');
+                if (response.ok) {
+                    result.innerHTML = '❌ <strong>FAIL:</strong> Old navigate.html still exists! Delete it.';
+                    result.style.background = '#fee2e2';
+                } else {
+                    result.innerHTML = '✅ <strong>PASS:</strong> Old file removed correctly!';
+                    result.style.background = '#dcfce7';
+                }
+            } catch (error) {
+                result.innerHTML = '✅ <strong>PASS:</strong> Old file does not exist!';
+                result.style.background = '#dcfce7';
+            }
+        }
+
+        async function testNewFile() {
+            const result = document.getElementById('test2-result');
+            result.innerHTML = 'Testing...';
+
+            try {
+                const response = await fetch('app/ar-navigate.html');
+                if (response.ok) {
+                    result.innerHTML = '✅ <strong>PASS:</strong> New AR file exists!';
+                    result.style.background = '#dcfce7';
+                } else {
+                    result.innerHTML = '❌ <strong>FAIL:</strong> AR file not found!';
+                    result.style.background = '#fee2e2';
+                }
+            } catch (error) {
+                result.innerHTML = '❌ <strong>FAIL:</strong> AR file missing! Error: ' + error.message;
+                result.style.background = '#fee2e2';
+            }
+        }
+
+        async function testScanner() {
+            const result = document.getElementById('test3-result');
+            result.innerHTML = 'Testing...';
+
+            try {
+                const response = await fetch('assets/js/scanner.js');
+                const code = await response.text();
+
+                if (code.includes("window.location.href = 'ar-navigate.html'")) {
+                    result.innerHTML = '✅ <strong>PASS:</strong> Scanner redirects to ar-navigate.html';
+                    result.style.background = '#dcfce7';
+                } else if (code.includes("window.location.href = 'navigate.html'")) {
+                    result.innerHTML = '❌ <strong>FAIL:</strong> Scanner still redirects to old navigate.html!';
+                    result.style.background = '#fee2e2';
+                } else {
+                    result.innerHTML = '⚠️ <strong>UNKNOWN:</strong> Could not find redirect in scanner.js';
+                    result.style.background = '#fef3c7';
+                }
+            } catch (error) {
+                result.innerHTML = '❌ <strong>ERROR:</strong> ' + error.message;
+                result.style.background = '#fee2e2';
+            }
+        }
+
+        function clearCache() {
+            // Clear session and local storage
+            sessionStorage.clear();
+            localStorage.clear();
+
+            // Force hard reload
+            alert('Cache cleared! The page will reload with a hard refresh.');
+            location.reload(true);
+        }
+
+        // Auto-run tests on load
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                testOldFile();
+                setTimeout(() => testNewFile(), 500);
+                setTimeout(() => testScanner(), 1000);
+            }, 500);
+        });
+    </script>
+</body>
+</html>

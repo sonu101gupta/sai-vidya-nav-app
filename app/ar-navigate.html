@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AR Navigation - Sai Vidya</title>
+
+    <!-- Three.js for 3D rendering -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <link rel="stylesheet" href="../assets/css/main.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            overflow: hidden;
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Camera Video Background */
+        #camera-view {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: 1;
+        }
+
+        /* Canvas for 3D AR Arrows */
+        #ar-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        /* AR UI Overlay */
+        .ar-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        /* Header with controls */
+        .ar-header {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(180deg, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0) 100%);
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            pointer-events: all;
+        }
+
+        .ar-back-btn {
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(10px);
+            border: none;
+            border-radius: 12px;
+            padding: 10px 15px;
+            color: white;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .ar-back-btn:active {
+            transform: scale(0.95);
+            background: rgba(255,255,255,0.3);
+        }
+
+        /* Navigation Info Card */
+        .ar-info-card {
+            position: absolute;
+            bottom: 30px;
+            left: 20px;
+            right: 20px;
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            pointer-events: all;
+            animation: slideUp 0.5s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .ar-info-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .ar-destination {
+            font-size: 20px;
+            font-weight: 700;
+            color: #1f2937;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .ar-distance {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .ar-direction-text {
+            color: #4b5563;
+            font-size: 15px;
+            line-height: 1.5;
+            margin-bottom: 12px;
+            padding: 15px;
+            background: #f3f4f6;
+            border-radius: 12px;
+            border-left: 4px solid #10b981;
+        }
+
+        .ar-progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e5e7eb;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .ar-progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #10b981 0%, #059669 100%);
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+
+        .ar-waypoint-text {
+            font-size: 13px;
+            color: #6b7280;
+            margin-top: 8px;
+            text-align: center;
+        }
+
+        /* Compass Indicator */
+        .ar-compass {
+            position: absolute;
+            top: 120px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 80px;
+            pointer-events: none;
+        }
+
+        .compass-bg {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100%;
+            height: 100%;
+            background: rgba(16, 185, 129, 0.15);
+            border: 3px solid rgba(16, 185, 129, 0.5);
+            border-radius: 50%;
+        }
+
+        .compass-arrow {
+            width: 100%;
+            height: 100%;
+            transition: transform 0.3s ease-out;
+        }
+
+        /* Loading State */
+        .ar-loading {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0,0,0,0.85);
+            color: white;
+            padding: 30px 40px;
+            border-radius: 20px;
+            font-weight: 600;
+            text-align: center;
+            max-width: 80%;
+        }
+
+        .ar-loading.hidden {
+            display: none;
+        }
+
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid rgba(255,255,255,0.3);
+            border-top-color: #10b981;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Arrival Celebration */
+        .arrival-celebration {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            display: none;
+            pointer-events: all;
+            z-index: 100;
+        }
+
+        .arrival-celebration.show {
+            display: block;
+            animation: celebrationPop 0.5s ease-out;
+        }
+
+        @keyframes celebrationPop {
+            0% {
+                transform: translate(-50%, -50%) scale(0.5);
+                opacity: 0;
+            }
+            50% {
+                transform: translate(-50%, -50%) scale(1.1);
+            }
+            100% {
+                transform: translate(-50%, -50%) scale(1);
+                opacity: 1;
+            }
+        }
+
+        .arrival-icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+            animation: bounce 0.6s ease-in-out infinite alternate;
+        }
+
+        @keyframes bounce {
+            from { transform: translateY(0); }
+            to { transform: translateY(-10px); }
+        }
+
+        .arrival-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 10px;
+        }
+
+        .arrival-subtitle {
+            font-size: 16px;
+            color: #6b7280;
+            margin-bottom: 25px;
+        }
+
+        .arrival-btn {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 16px;
+            transition: transform 0.2s ease;
+        }
+
+        .arrival-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Calibration Instructions */
+        .calibration-tip {
+            position: absolute;
+            top: 200px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(16, 185, 129, 0.9);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 12px;
+            font-size: 14px;
+            text-align: center;
+            max-width: 80%;
+            pointer-events: none;
+            animation: fadeInOut 4s ease-in-out;
+        }
+
+        .calibration-tip.hidden {
+            display: none;
+        }
+
+        @keyframes fadeInOut {
+            0%, 100% { opacity: 0; }
+            10%, 90% { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Camera Video Background -->
+    <video id="camera-view" autoplay playsinline></video>
+
+    <!-- Canvas for AR Arrows -->
+    <canvas id="ar-canvas"></canvas>
+
+    <!-- AR UI Overlay -->
+    <div class="ar-overlay">
+        <!-- Header -->
+        <div class="ar-header">
+            <button class="ar-back-btn" onclick="goHome()">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M19 12H5M12 19l-7-7 7-7"/>
+                </svg>
+                Exit
+            </button>
+        </div>
+
+        <!-- Loading Indicator -->
+        <div id="ar-loading" class="ar-loading">
+            <div class="loading-spinner"></div>
+            <div style="font-size: 18px; margin-bottom: 10px;">Initializing AR Navigation</div>
+            <div style="font-size: 14px; opacity: 0.8;">Point camera at the floor ahead</div>
+        </div>
+
+        <!-- Calibration Tip -->
+        <div id="calibration-tip" class="calibration-tip hidden">
+            📱 Move your device slowly to map the floor
+        </div>
+
+        <!-- Compass Indicator -->
+        <div class="ar-compass">
+            <div class="compass-bg"></div>
+            <svg class="compass-arrow" id="compass-svg" viewBox="0 0 100 100">
+                <defs>
+                    <linearGradient id="arrowGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" style="stop-color:#10b981;stop-opacity:1" />
+                        <stop offset="100%" style="stop-color:#059669;stop-opacity:1" />
+                    </linearGradient>
+                </defs>
+                <path d="M50 10 L70 85 L50 75 L30 85 Z" fill="url(#arrowGradient)" stroke="#ffffff" stroke-width="3"/>
+                <circle cx="50" cy="50" r="8" fill="#ffffff"/>
+            </svg>
+        </div>
+
+        <!-- Navigation Info Card -->
+        <div class="ar-info-card">
+            <div class="ar-info-header">
+                <div class="ar-destination">
+                    <span id="ar-destination-icon">🎯</span>
+                    <span id="ar-destination-name">Loading...</span>
+                </div>
+                <div class="ar-distance" id="ar-distance-display">--m</div>
+            </div>
+
+            <div class="ar-direction-text" id="ar-direction-instruction">
+                Follow the green arrows on the floor
+            </div>
+
+            <div class="ar-progress-bar">
+                <div class="ar-progress-fill" id="ar-progress-fill" style="width: 0%"></div>
+            </div>
+
+            <div class="ar-waypoint-text" id="ar-waypoint-info">
+                Calculating route...
+            </div>
+        </div>
+
+        <!-- Arrival Celebration -->
+        <div class="arrival-celebration" id="arrival-celebration">
+            <div class="arrival-icon">🎉</div>
+            <div class="arrival-title">You've Arrived!</div>
+            <div class="arrival-subtitle" id="arrival-location">Destination reached</div>
+            <button class="arrival-btn" onclick="finishNavigation()">Finish Navigation</button>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="../assets/js/navigation-engine.js"></script>
+    <script src="../assets/js/ar-navigation-3d.js"></script>
+</body>
+</html>
